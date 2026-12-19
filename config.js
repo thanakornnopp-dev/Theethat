@@ -1,6 +1,6 @@
 // ตั้งค่าเว็บ / Site config
-// หลังติดตั้ง Apps Script (ดู README.md) ให้นำ URL ของ Web app มาใส่ใน API_URL
+// API_URL = Web app URL ของ Apps Script (ดู README.md)
 window.PORTFOLIO_CONFIG = {
-  API_URL: "",
+  API_URL: "https://script.google.com/macros/s/AKfycbw_7roWXToATW1SU6nlhcqOnsKUgN2sB6IozBOwFS1GQORiYaNfH84RIos9-woRL-4P/exec",
   DRIVE_FOLDER_ID: "1XivRFrJKQhmQTmqBHG1kczbz4rgvDAZ9"
 };
