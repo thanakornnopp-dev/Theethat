@@ -42,7 +42,16 @@
     }).catch(function (e) {
       pass = ""; showApp(false);
       try { sessionStorage.removeItem("pf_pass"); } catch (x) {}
-      if (!silent) toast(errText(e), true);
+      if (silent) return;
+      if (/Failed to fetch|NetworkError|Load failed/i.test(String((e && e.message) || e))) {
+        // แยกสาเหตุ: อ่านได้ (GET) แต่ส่งไม่ได้ (POST) หรืออ่านไม่ได้เลย
+        return PF.API.get().then(function () {
+          toast("อ่านข้อมูลได้ แต่ส่งรหัสไม่ได้ — ลองใหม่ หรือบอกผมพร้อมชนิดเบราว์เซอร์", true);
+        }, function () {
+          toast("เข้า Apps Script ไม่ได้ — ตั้ง Who has access เป็น Anyone แล้ว Deploy เป็น New version", true);
+        });
+      }
+      toast(errText(e), true);
     }).then(function () { $("loginBtn").disabled = false; });
   }
 
