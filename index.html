@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theethat Portfolio</title>
+  <meta name="description" content="Engineering admissions portfolio / พอร์ตโฟลิโอสมัครคณะวิศวกรรมศาสตร์">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#top" id="brand">THEETHAT</a>
+      <nav>
+        <a href="#about" data-i18n="nav_about">เกี่ยวกับ</a>
+        <a href="#works" data-i18n="nav_works">ผลงาน</a>
+        <a href="#contact" data-i18n="nav_contact">ติดต่อ</a>
+        <button class="lang" id="langBtn" type="button" aria-label="Switch language">EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap">
+      <div class="hero">
+        <div class="eyebrow" data-i18n="eyebrow">Portfolio · TCAS · วิศวกรรมศาสตร์</div>
+        <h1 id="name"></h1>
+        <p class="tag" id="tagline"></p>
+        <div class="btns">
+          <a class="btn primary" href="#works" data-i18n="cta_works">ดูผลงาน</a>
+          <a class="btn" href="#contact" data-i18n="cta_contact">ติดต่อ</a>
+        </div>
+      </div>
+
+      <section id="about" class="about">
+        <h2 data-i18n="h_about">เกี่ยวกับฉัน</h2>
+        <p id="aboutText"></p>
+        <div class="skills" id="skills"></div>
+      </section>
+
+      <section id="works">
+        <h2 data-i18n="h_works">ผลงาน</h2>
+        <div class="filters" id="filters"></div>
+        <div class="grid" id="grid"></div>
+        <p class="empty" id="empty" hidden data-i18n="empty">ยังไม่มีผลงานในหมวดนี้</p>
+      </section>
+    </div>
+  </main>
+
+  <footer id="contact">
+    <div class="wrap row">
+      <div>
+        <strong data-i18n="h_contact">ติดต่อ</strong><br>
+        <a id="mail" href="#"></a> ·
+        <a id="gh" href="#" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div id="driveLink"></div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

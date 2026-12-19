@@ -1,0 +1,78 @@
+{
+  "_note": "แก้ไฟล์นี้เพื่อเพิ่ม/แก้ผลงาน. driveFileId = ID ของไฟล์ในโฟลเดอร์ Google Drive (ต้องตั้งแชร์เป็น 'ทุกคนที่มีลิงก์'). Edit this file to add works. driveFileId = the file ID inside the Drive folder (must be shared as 'Anyone with the link').",
+  "driveFolderId": "1XivRFrJKQhmQTmqBHG1kczbz4rgvDAZ9",
+  "profile": {
+    "name": { "th": "ธีทัต นพรัตน์", "en": "Theethat Nopparat" },
+    "tagline": {
+      "th": "ผู้สมัครคณะวิศวกรรมศาสตร์ — สร้างงานที่แก้ปัญหาจริง",
+      "en": "Engineering applicant — building things that solve real problems"
+    },
+    "about": {
+      "th": "ผมสนใจการนำวิศวกรรมไปใช้แก้ปัญหาในชีวิตจริง ตั้งแต่การออกแบบ การทดลอง ไปจนถึงการทดสอบใช้งาน พอร์ตโฟลิโอนี้รวบรวมโครงงาน กิจกรรม และผลงานที่สะท้อนวิธีคิดและการลงมือทำของผม",
+      "en": "I am interested in applying engineering to real-world problems, from design and experimentation to field testing. This portfolio collects the projects, activities and results that show how I think and build."
+    },
+    "email": "thanakorn.nopp@gmail.com",
+    "github": "https://github.com/thanakornnopp-dev"
+  },
+  "skills": [
+    { "th": "คณิตศาสตร์และฟิสิกส์", "en": "Math & Physics" },
+    { "th": "ออกแบบและต้นแบบ", "en": "Design & Prototyping" },
+    { "th": "เขียนโปรแกรม", "en": "Programming" },
+    { "th": "วิเคราะห์ข้อมูล", "en": "Data Analysis" },
+    { "th": "ทำงานเป็นทีม", "en": "Teamwork" },
+    { "th": "สื่อสารและนำเสนอ", "en": "Communication" }
+  ],
+  "categories": [
+    { "id": "project", "th": "โครงงาน", "en": "Projects" },
+    { "id": "competition", "th": "การแข่งขัน", "en": "Competitions" },
+    { "id": "activity", "th": "กิจกรรม", "en": "Activities" },
+    { "id": "certificate", "th": "เกียรติบัตร", "en": "Certificates" }
+  ],
+  "works": [
+    {
+      "id": "sample-1",
+      "category": "project",
+      "year": "2026",
+      "placeholder": true,
+      "title": { "th": "ชื่อโครงงาน (ตัวอย่าง)", "en": "Project title (sample)" },
+      "summary": {
+        "th": "อธิบายปัญหา วิธีแก้ และผลลัพธ์ที่วัดได้ ภายใน 2–3 ประโยค",
+        "en": "Describe the problem, your approach and a measurable result in 2–3 sentences."
+      },
+      "role": { "th": "บทบาทของฉัน: ...", "en": "My role: ..." },
+      "tags": ["IoT", "Arduino"],
+      "driveFileId": "",
+      "link": ""
+    },
+    {
+      "id": "sample-2",
+      "category": "competition",
+      "year": "2026",
+      "placeholder": true,
+      "title": { "th": "ผลงานการแข่งขัน (ตัวอย่าง)", "en": "Competition entry (sample)" },
+      "summary": {
+        "th": "ระบุรายการแข่งขัน รางวัลที่ได้ และสิ่งที่เรียนรู้",
+        "en": "State the competition, the award received and what you learned."
+      },
+      "role": { "th": "บทบาทของฉัน: ...", "en": "My role: ..." },
+      "tags": ["Teamwork"],
+      "driveFileId": "",
+      "link": ""
+    },
+    {
+      "id": "sample-3",
+      "category": "activity",
+      "year": "2025",
+      "placeholder": true,
+      "title": { "th": "กิจกรรมจิตอาสา/ค่าย (ตัวอย่าง)", "en": "Volunteer / camp activity (sample)" },
+      "summary": {
+        "th": "เล่าสิ่งที่ทำและผลต่อชุมชนหรือทีม",
+        "en": "Describe what you did and the impact on the community or team."
+      },
+      "role": { "th": "บทบาทของฉัน: ...", "en": "My role: ..." },
+      "tags": ["Leadership"],
+      "driveFileId": "",
+      "link": ""
+    }
+  ]
+}
