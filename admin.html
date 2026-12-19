@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>จัดการผลงาน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="index.html">← PORTFOLIO</a>
+      <span class="muted-link">admin</span>
+    </div>
+  </header>
+
+  <main class="wrap admin">
+    <h1>จัดการผลงาน</h1>
+    <p class="sub">เพิ่มผลงานได้เอง ไฟล์จะถูกบันทึกลงโฟลเดอร์ Google Drive อัตโนมัติ</p>
+
+    <div class="note" id="setup" hidden>
+      ยังไม่ได้เชื่อมกับ Google Drive — ใส่ URL ของ Apps Script ใน <code>config.js</code> ตามขั้นตอนใน README ก่อน
+    </div>
+
+    <section class="panel" id="login">
+      <h2>เข้าสู่ระบบ</h2>
+      <label class="f">รหัสผ่าน (PASSCODE ที่ตั้งใน Apps Script)
+        <input type="password" id="pass" autocomplete="current-password">
+      </label>
+      <button class="btn primary" id="loginBtn" type="button">เข้าสู่ระบบ</button>
+    </section>
+
+    <div id="app" hidden>
+      <div class="tabs" id="tabs">
+        <button type="button" data-tab="add" aria-pressed="true">เพิ่ม/แก้ผลงาน</button>
+        <button type="button" data-tab="manage" aria-pressed="false">รายการผลงาน</button>
+        <button type="button" data-tab="profile" aria-pressed="false">ข้อมูลของฉัน</button>
+      </div>
+
+      <section class="panel" id="tab-add">
+        <h2 id="formTitle">เพิ่มผลงานใหม่</h2>
+        <form id="workForm" autocomplete="off">
+          <div class="row2">
+            <label class="f">ประเภทผลงาน
+              <select id="w_category"></select>
+            </label>
+            <label class="f">ปี (พ.ศ. หรือ ค.ศ.)
+              <input type="text" id="w_year" inputmode="numeric" maxlength="8">
+            </label>
+          </div>
+          <div class="row2">
+            <label class="f">ชื่อผลงาน (ไทย)
+              <input type="text" id="w_title_th" maxlength="200">
+            </label>
+            <label class="f">Title (English)
+              <input type="text" id="w_title_en" maxlength="200">
+            </label>
+          </div>
+          <div class="row2">
+            <label class="f">รายละเอียด (ไทย) <small>ปัญหา วิธีทำ ผลลัพธ์ บทบาทของคุณ</small>
+              <textarea id="w_sum_th" maxlength="2000"></textarea>
+            </label>
+            <label class="f">Description (English)
+              <textarea id="w_sum_en" maxlength="2000"></textarea>
+            </label>
+          </div>
+          <div class="row2">
+            <label class="f">แท็ก <small>คั่นด้วยจุลภาค เช่น IoT, Arduino</small>
+              <input type="text" id="w_tags">
+            </label>
+            <label class="f">ลิงก์เพิ่มเติม <small>ไม่บังคับ (วิดีโอ/GitHub)</small>
+              <input type="url" id="w_link" placeholder="https://">
+            </label>
+          </div>
+
+          <div id="existingWrap" hidden>
+            <strong>ไฟล์ที่มีอยู่แล้ว</strong>
+            <ul class="filelist" id="existingFiles"></ul>
+          </div>
+
+          <label class="f" style="margin-top:12px">ไฟล์ผลงาน <small>รูป / PDF / Word / PowerPoint / Excel (รูปจะถูกย่อให้อัตโนมัติ, ไฟล์อื่นไม่เกิน 7MB)</small>
+            <input type="file" id="w_files" multiple accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx">
+          </label>
+          <ul class="filelist" id="newFiles"></ul>
+
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap">
+            <button class="btn primary" id="saveBtn" type="submit">บันทึกลง Drive</button>
+            <button class="btn" id="cancelEdit" type="button" hidden>ยกเลิกการแก้ไข</button>
+          </div>
+          <div class="progress" id="progress"></div>
+        </form>
+      </section>
+
+      <section class="panel" id="tab-manage" hidden>
+        <h2>รายการผลงาน</h2>
+        <ul class="worklist" id="worklist"></ul>
+        <p class="empty" id="noWorks" hidden>ยังไม่มีผลงาน</p>
+      </section>
+
+      <section class="panel" id="tab-profile" hidden>
+        <h2>ข้อมูลของฉัน</h2>
+        <form id="profileForm" autocomplete="off">
+          <div class="row2">
+            <label class="f">ชื่อ (ไทย)<input type="text" id="p_name_th" maxlength="100"></label>
+            <label class="f">Name (English)<input type="text" id="p_name_en" maxlength="100"></label>
+          </div>
+          <div class="row2">
+            <label class="f">สโลแกนสั้นๆ (ไทย)<input type="text" id="p_tag_th" maxlength="300"></label>
+            <label class="f">Tagline (English)<input type="text" id="p_tag_en" maxlength="300"></label>
+          </div>
+          <div class="row2">
+            <label class="f">แนะนำตัว (ไทย)<textarea id="p_about_th" maxlength="3000"></textarea></label>
+            <label class="f">About (English)<textarea id="p_about_en" maxlength="3000"></textarea></label>
+          </div>
+          <div class="row2">
+            <label class="f">อีเมล<input type="email" id="p_email" maxlength="120"></label>
+            <label class="f">GitHub (ลิงก์)<input type="url" id="p_github" placeholder="https://github.com/..."></label>
+          </div>
+          <label class="f">ทักษะ <small>คั่นด้วยจุลภาค</small><input type="text" id="p_skills"></label>
+          <button class="btn primary" type="submit" id="profileBtn">บันทึกข้อมูล</button>
+        </form>
+      </section>
+
+      <p style="margin-top:20px"><button class="btn" id="logout" type="button">ออกจากระบบ</button></p>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

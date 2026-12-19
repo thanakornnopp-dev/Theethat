@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  var PF = window.PF, el = PF.el;
 
   var UI = {
     th: {
@@ -7,27 +8,26 @@
       eyebrow: "Portfolio · TCAS · วิศวกรรมศาสตร์",
       cta_works: "ดูผลงาน", cta_contact: "ติดต่อ",
       h_about: "เกี่ยวกับฉัน", h_works: "ผลงาน", h_contact: "ติดต่อ",
-      all: "ทั้งหมด", empty: "ยังไม่มีผลงานในหมวดนี้",
-      open_file: "เปิดไฟล์", open_link: "ดูเพิ่มเติม", sample: "ตัวอย่าง",
-      drive: "โฟลเดอร์ผลงานใน Google Drive", noimg: "ยังไม่มีรูป", btn: "EN",
-      load_err: "โหลดรายการผลงานไม่สำเร็จ — ถ้าเปิดไฟล์โดยตรง ให้รันผ่านเซิร์ฟเวอร์ เช่น python3 -m http.server"
+      all: "ทั้งหมด", empty: "ยังไม่มีผลงานในหมวดนี้", none: "ยังไม่มีผลงาน",
+      open_file: "เปิดไฟล์", open_link: "ดูเพิ่มเติม", noimg: "เอกสาร",
+      files: "ไฟล์", view: "ดูรายละเอียด", loading: "กำลังโหลดผลงาน…",
+      admin: "จัดการผลงาน", btn: "EN",
+      err: "โหลดผลงานไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง"
     },
     en: {
       nav_about: "About", nav_works: "Works", nav_contact: "Contact",
       eyebrow: "Portfolio · TCAS · Engineering",
       cta_works: "View works", cta_contact: "Contact",
       h_about: "About me", h_works: "Works", h_contact: "Contact",
-      all: "All", empty: "No works in this category yet.",
-      open_file: "Open file", open_link: "Learn more", sample: "Sample",
-      drive: "Works folder on Google Drive", noimg: "No image yet", btn: "TH",
-      load_err: "Could not load works.json. If you opened the file directly, serve it, e.g. python3 -m http.server"
+      all: "All", empty: "No works in this category yet.", none: "No works yet.",
+      open_file: "Open file", open_link: "Learn more", noimg: "Document",
+      files: "Files", view: "View details", loading: "Loading works…",
+      admin: "Manage works", btn: "TH",
+      err: "Could not load works. Please refresh the page."
     }
   };
 
-  var lang = "th";
-  var data = null;
-  var filter = "all";
-
+  var lang = "th", data = null, filter = "all", defaults = null;
   try {
     var saved = localStorage.getItem("lang");
     if (saved === "th" || saved === "en") lang = saved;
@@ -35,57 +35,60 @@
   } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
-  function t(key) { return UI[lang][key]; }
-  function pick(obj) { return obj && typeof obj === "object" ? (obj[lang] || obj.th || obj.en || "") : (obj || ""); }
-  function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  }
-  function driveView(id) { return "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/view"; }
-  function driveThumb(id) { return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w900"; }
-  function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
+  function t(k) { return UI[lang][k]; }
+  function pick(o) { return PF.pick(o, lang); }
 
   function renderStatic() {
     document.documentElement.lang = lang;
     var nodes = document.querySelectorAll("[data-i18n]");
-    for (var i = 0; i < nodes.length; i++) {
-      nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
-    }
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
     $("langBtn").textContent = t("btn");
   }
 
-  function renderProfile() {
-    var p = data.profile || {};
-    var name = pick(p.name);
-    $("name").textContent = name;
-    $("brand").textContent = (p.name && p.name.en ? p.name.en.split(" ")[0] : name).toUpperCase();
-    document.title = name + " — Portfolio";
-    $("tagline").textContent = pick(p.tagline);
-    $("aboutText").textContent = pick(p.about);
-    var s = $("skills");
-    s.textContent = "";
-    (data.skills || []).forEach(function (k) { s.appendChild(el("span", "chip", pick(k))); });
-    if (p.email) { $("mail").textContent = p.email; $("mail").href = "mailto:" + p.email; }
-    var gh = safeUrl(p.github);
-    if (gh) $("gh").href = gh; else $("gh").hidden = true;
-    var d = $("driveLink");
-    d.textContent = "";
-    if (data.driveFolderId) {
-      var a = el("a", null, t("drive"));
-      a.href = "https://drive.google.com/drive/folders/" + encodeURIComponent(data.driveFolderId);
-      a.target = "_blank"; a.rel = "noopener";
-      d.appendChild(a);
+  function profile() {
+    var d = (defaults && defaults.profile) || {}, p = (data && data.profile) || {};
+    function f(k) {
+      var v = p[k];
+      var empty = v == null || v === "" || (typeof v === "object" && !Array.isArray(v) && !v.th && !v.en) ||
+                  (Array.isArray(v) && !v.length);
+      return empty ? d[k] : v;
     }
+    return { name: f("name"), tagline: f("tagline"), about: f("about"), email: f("email"),
+             github: f("github"), skills: f("skills") || [] };
+  }
+
+  function renderProfile() {
+    var p = profile(), name = pick(p.name);
+    $("name").textContent = name;
+    var en = p.name && p.name.en ? p.name.en.split(" ")[0] : name;
+    $("brand").textContent = (en || "PORTFOLIO").toUpperCase();
+    document.title = (name ? name + " — " : "") + "Portfolio";
+    $("tagline").textContent = pick(p.tagline);
+    var about = pick(p.about);
+    $("about").hidden = !about && !p.skills.length;
+    $("aboutText").textContent = about;
+    var s = $("skills"); s.textContent = "";
+    p.skills.forEach(function (k) { s.appendChild(el("span", "chip", k)); });
+    var m = $("mail");
+    if (p.email) { m.textContent = p.email; m.href = "mailto:" + p.email; m.hidden = false; } else m.hidden = true;
+    var gh = PF.safeUrl(p.github), g = $("gh");
+    if (gh) { g.href = gh; g.hidden = false; } else g.hidden = true;
+  }
+
+  function sortedWorks() {
+    return (data.works || []).slice().sort(function (a, b) {
+      return String(b.year || "").localeCompare(String(a.year || ""));
+    });
   }
 
   function renderFilters() {
-    var f = $("filters");
-    f.textContent = "";
-    var cats = [{ id: "all", th: t("all"), en: t("all") }].concat(data.categories || []);
+    var f = $("filters"); f.textContent = "";
+    var used = {};
+    (data.works || []).forEach(function (w) { used[w.category] = true; });
+    var cats = [{ id: "all", th: t("all"), en: t("all") }].concat(PF.CATS.filter(function (c) { return used[c.id]; }));
+    if (cats.length <= 2) { return; }
     cats.forEach(function (c) {
-      var b = el("button", null, pick(c));
+      var b = el("button", null, c[lang]);
       b.type = "button";
       b.setAttribute("aria-pressed", String(filter === c.id));
       b.addEventListener("click", function () { filter = c.id; renderFilters(); renderGrid(); });
@@ -93,70 +96,85 @@
     });
   }
 
-  function catLabel(id) {
-    var c = (data.categories || []).filter(function (x) { return x.id === id; })[0];
-    return c ? pick(c) : id;
+  function renderGrid() {
+    var g = $("grid"); g.textContent = "";
+    var all = sortedWorks();
+    var items = all.filter(function (w) { return filter === "all" || w.category === filter; });
+    var e = $("empty");
+    e.hidden = items.length > 0;
+    e.textContent = all.length ? t("empty") : t("none");
+    items.forEach(function (w) { g.appendChild(card(w)); });
   }
 
-  function renderGrid() {
-    var g = $("grid");
-    g.textContent = "";
-    var items = (data.works || []).filter(function (w) { return filter === "all" || w.category === filter; });
-    $("empty").hidden = items.length > 0;
-    items.forEach(function (w) {
-      var card = el("article", "card");
-      var th = el("div", "thumb");
-      if (w.driveFileId) {
-        var img = document.createElement("img");
-        img.src = driveThumb(w.driveFileId);
-        img.alt = pick(w.title);
-        img.loading = "lazy";
-        img.referrerPolicy = "no-referrer";
-        img.addEventListener("error", function () { th.textContent = t("noimg"); });
-        th.appendChild(img);
-      } else {
-        th.textContent = t("noimg");
-      }
-      card.appendChild(th);
+  function card(w) {
+    var c = el("article", "card");
+    var files = w.files || [];
+    var cover = files.filter(PF.isImage)[0];
+    var th = el("div", "thumb");
+    if (cover) {
+      var img = document.createElement("img");
+      img.src = PF.thumb(cover.id, 800); img.alt = pick(w.title);
+      img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+      img.addEventListener("error", function () { th.textContent = t("noimg"); });
+      th.appendChild(img);
+    } else th.textContent = t("noimg");
+    th.addEventListener("click", function () { openDlg(w); });
+    th.style.cursor = "pointer";
+    c.appendChild(th);
 
-      var body = el("div", "body");
-      body.appendChild(el("div", "meta", catLabel(w.category) + (w.year ? " · " + w.year : "")));
-      var h = el("h3", null, pick(w.title));
-      if (w.placeholder) h.appendChild(el("span", "sample-badge", t("sample")));
-      body.appendChild(h);
-      body.appendChild(el("p", null, pick(w.summary)));
-      if (w.role) body.appendChild(el("p", "role", pick(w.role)));
+    var body = el("div", "body");
+    body.appendChild(el("div", "meta", PF.catLabel(w.category, lang) + (w.year ? " · " + w.year : "")));
+    body.appendChild(el("h3", null, pick(w.title)));
+    var s = pick(w.summary);
+    if (s) body.appendChild(el("p", "clamp", s));
+    if (w.tags && w.tags.length) {
+      var tg = el("div", "tags");
+      w.tags.forEach(function (x) { tg.appendChild(el("span", null, x)); });
+      body.appendChild(tg);
+    }
+    var b = el("button", "more", t("view"));
+    b.type = "button";
+    b.addEventListener("click", function () { openDlg(w); });
+    body.appendChild(b);
+    c.appendChild(body);
+    return c;
+  }
 
-      var links = el("div", "links");
-      if (w.driveFileId) {
-        var a1 = el("a", null, t("open_file"));
-        a1.href = driveView(w.driveFileId); a1.target = "_blank"; a1.rel = "noopener";
-        links.appendChild(a1);
-      }
-      var url = safeUrl(w.link);
-      if (url) {
-        var a2 = el("a", null, t("open_link"));
-        a2.href = url; a2.target = "_blank"; a2.rel = "noopener";
-        links.appendChild(a2);
-      }
-      if (links.childNodes.length) body.appendChild(links);
-
-      if (w.tags && w.tags.length) {
-        var tg = el("div", "tags");
-        w.tags.forEach(function (x) { tg.appendChild(el("span", null, x)); });
-        body.appendChild(tg);
-      }
-      card.appendChild(body);
-      g.appendChild(card);
+  function openDlg(w) {
+    var box = $("dlgBody"); box.textContent = "";
+    box.appendChild(el("div", "meta", PF.catLabel(w.category, lang) + (w.year ? " · " + w.year : "")));
+    box.appendChild(el("h3", "dlg-title", pick(w.title)));
+    var s = pick(w.summary);
+    if (s) box.appendChild(el("p", "dlg-text", s));
+    var files = w.files || [];
+    var imgs = files.filter(PF.isImage), docs = files.filter(function (f) { return !PF.isImage(f); });
+    if (imgs.length) {
+      var gal = el("div", "gallery");
+      imgs.forEach(function (f) {
+        var a = el("a"); a.href = PF.viewUrl(f.id); a.target = "_blank"; a.rel = "noopener";
+        var im = document.createElement("img");
+        im.src = PF.thumb(f.id, 1400); im.alt = f.name; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
+        a.appendChild(im); gal.appendChild(a);
+      });
+      box.appendChild(gal);
+    }
+    var links = el("div", "dlg-links");
+    docs.forEach(function (f) {
+      var a = el("a", "btn", t("open_file") + ": " + f.name);
+      a.href = PF.viewUrl(f.id); a.target = "_blank"; a.rel = "noopener";
+      links.appendChild(a);
     });
+    var url = PF.safeUrl(w.link);
+    if (url) { var l = el("a", "btn", t("open_link")); l.href = url; l.target = "_blank"; l.rel = "noopener"; links.appendChild(l); }
+    if (links.childNodes.length) box.appendChild(links);
+    var d = $("dlg");
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
   }
 
   function renderAll() {
     renderStatic();
     if (!data) return;
-    renderProfile();
-    renderFilters();
-    renderGrid();
+    renderProfile(); renderFilters(); renderGrid();
   }
 
   $("langBtn").addEventListener("click", function () {
@@ -164,10 +182,24 @@
     try { localStorage.setItem("lang", lang); } catch (e) {}
     renderAll();
   });
+  $("dlgClose").addEventListener("click", function () { $("dlg").close(); });
+  $("dlg").addEventListener("click", function (e) { if (e.target === this) this.close(); });
+
+  function status(msg) { var s = $("status"); s.hidden = !msg; s.textContent = msg || ""; }
 
   renderStatic();
+  status(t("loading"));
   fetch("works.json", { cache: "no-cache" })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (j) { data = j; renderAll(); })
-    .catch(function () { $("tagline").textContent = t("load_err"); });
+    .then(function (r) { return r.ok ? r.json() : { profile: {}, works: [] }; })
+    .catch(function () { return { profile: {}, works: [] }; })
+    .then(function (d) {
+      defaults = d;
+      if (!PF.API.enabled) { data = d; return; }
+      return PF.API.get().then(function (x) { data = x; });
+    })
+    .then(function () { status(""); renderAll(); })
+    .catch(function () {
+      data = data || defaults || { profile: {}, works: [] };
+      status(t("err")); renderAll();
+    });
 })();

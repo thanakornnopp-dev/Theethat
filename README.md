@@ -1,31 +1,47 @@
-# Theethat — Portfolio
+# Portfolio — เว็บรวบรวมผลงาน (ไทย/English)
 
-พอร์ตโฟลิโอสองภาษา (ไทย/อังกฤษ) สำหรับสมัครคณะวิศวกรรมศาสตร์
-Bilingual (TH/EN) portfolio website for engineering admissions.
+เว็บพอร์ตโฟลิโอสำหรับยื่นคณะวิศวกรรมศาสตร์ เพิ่มผลงานเองได้ผ่านหน้า `admin.html`
+ไฟล์ทั้งหมดถูกบันทึกลงโฟลเดอร์ Google Drive อัตโนมัติ
 
-เว็บ static ไม่ต้องใช้ build — เปิดผ่านเซิร์ฟเวอร์ใดก็ได้ / Static site, no build step.
-
-## ดูในเครื่อง / Run locally
-
-```bash
-python3 -m http.server 8000
-# เปิด http://localhost:8000
+```
+admin.html  ──(รหัสผ่าน)──►  Google Apps Script  ──►  โฟลเดอร์ Google Drive
+index.html  ◄──(อ่านรายการ)──  Google Apps Script       (ไฟล์ผลงาน + portfolio-data.json)
 ```
 
-## เพิ่มผลงาน / Add a work
+## ติดตั้งครั้งเดียว (ประมาณ 10 นาที — แนะนำทำบนคอมพิวเตอร์)
 
-ผลงานทั้งหมดอยู่ใน `works.json` และไฟล์ต้นฉบับ (รูป, PDF) เก็บใน Google Drive:
-Works are listed in `works.json`; the source files (images, PDFs) live in Google Drive:
-https://drive.google.com/drive/folders/1XivRFrJKQhmQTmqBHG1kczbz4rgvDAZ9
+### 1) ติดตั้งตัวรับไฟล์ (Apps Script)
+1. เข้า https://script.google.com ด้วยบัญชี Google **เดียวกับเจ้าของโฟลเดอร์ Drive** → **New project**
+2. ลบโค้ดเดิม แล้ววางโค้ดทั้งหมดจากไฟล์ `apps-script/Code.gs`
+3. แก้บรรทัด `var PASSCODE = 'CHANGE-ME';` เป็นรหัสผ่านของคุณเอง **ยาวอย่างน้อย 8 ตัว** (ห้ามบอกใคร)
+4. กด **Deploy → New deployment** → ไอคอนเฟือง เลือก **Web app**
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+5. กด **Deploy** → อนุญาตสิทธิ์ (Authorize access → เลือกบัญชี → Advanced → Go to … → Allow)
+6. คัดลอก **Web app URL** (ขึ้นต้น `https://script.google.com/macros/s/…/exec`)
 
-1. อัปโหลดไฟล์ลงโฟลเดอร์ Drive / Upload the file to the Drive folder.
-2. ตั้งการแชร์เป็น "ทุกคนที่มีลิงก์ (ผู้ดู)" / Share as "Anyone with the link (Viewer)".
-3. คัดลอก ID จากลิงก์ `https://drive.google.com/file/d/<ID>/view` / Copy the `<ID>`.
-4. เพิ่มรายการใน `works.json` แล้วใส่ `driveFileId` / Add an entry with `driveFileId`.
+### 2) ใส่ URL ในเว็บ
+แก้ `config.js` ให้ `API_URL` เป็น URL ที่คัดลอกมา แล้ว commit/push (หรือส่ง URL ให้ผมใส่ให้)
 
-รายการที่มี `"placeholder": true` เป็นตัวอย่าง ให้แก้หรือลบก่อนเผยแพร่
-Entries with `"placeholder": true` are samples — edit or remove before publishing.
+### 3) เปิดเว็บ (GitHub Pages)
+Repo → Settings → Pages → Source: **Deploy from a branch** → `main` / `/ (root)` → Save
+ลิงก์เว็บ: `https://thanakornnopp-dev.github.io/Theethat/`
+หน้าเพิ่มผลงาน: `https://thanakornnopp-dev.github.io/Theethat/admin.html`
 
-## เผยแพร่ / Publish
+## วิธีใช้
+- เข้า `admin.html` → ใส่รหัสผ่าน → แท็บ **เพิ่ม/แก้ผลงาน** → กรอกชื่อ/รายละเอียด (ไทย+อังกฤษ) → เลือกไฟล์ → **บันทึกลง Drive**
+- แท็บ **ข้อมูลของฉัน** แก้ชื่อ แนะนำตัว ทักษะ อีเมล
+- รูปจะถูกย่อเป็นไม่เกิน 1800px ก่อนอัปโหลด ไฟล์อื่น (PDF/Word/PowerPoint/Excel) ไม่เกิน 7MB
+- ผลงานที่ลบ ไฟล์จะไปอยู่ในถังขยะ Drive 30 วัน
 
-GitHub → Settings → Pages → Deploy from branch → `main` / root.
+## หมายเหตุ
+- ไฟล์ที่อัปโหลดจะตั้งเป็น "ทุกคนที่มีลิงก์ดูได้" เพื่อให้แสดงบนเว็บได้ ใครมีลิงก์ไฟล์ก็เปิดได้ อย่าอัปโหลดเอกสารส่วนตัว (บัตรประชาชน ฯลฯ)
+- ทุกคนอ่านรายการผลงานได้ แต่แก้ไขได้เฉพาะคนที่มีรหัสผ่าน
+- แก้โค้ด `Code.gs` ภายหลัง ต้อง **Deploy → Manage deployments → Edit → New version** ถึงจะมีผล
+- ถ้าเปลี่ยนโฟลเดอร์ Drive ให้แก้ `FOLDER_ID` ใน `Code.gs`
+
+## ดูในเครื่อง
+```bash
+python3 -m http.server 8000   # เปิด http://localhost:8000
+```
+ถ้าไม่ได้ตั้ง `API_URL` หน้าแรกจะอ่านค่าจาก `works.json` (ไม่มีผลงาน) และ `admin.html` จะยังใช้ไม่ได้
