@@ -265,3 +265,6 @@ body.boot .bootmsg { animation: unmsg 0s 20s forwards;
 .state h3 { margin: 0 0 8px; font-size: clamp(1.35rem, 3.4vw, 1.75rem); font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; }
 .state p { margin: 0 0 24px; color: var(--muted); font-size: 1.05rem; text-wrap: pretty; }
 .state .btn[aria-disabled] { opacity: .6; pointer-events: none; }
+
+/* Works without a cover image: a slim file-type strip instead of a tall grey slab */
+.thumb:has(.ph) { aspect-ratio: 16 / 6; }
