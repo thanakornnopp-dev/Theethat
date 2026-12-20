@@ -61,7 +61,7 @@
     var p = profile(), name = pick(p.name);
     $("name").textContent = name;
     var en = p.name && p.name.en ? p.name.en.split(" ")[0] : name;
-    $("brand").textContent = (en || "PORTFOLIO").toUpperCase();
+    $("brand").textContent = en || "Portfolio";
     document.title = (name ? name + " — " : "") + "Portfolio";
     $("tagline").textContent = pick(p.tagline);
     var about = pick(p.about);
@@ -107,7 +107,7 @@
   }
 
   function card(w) {
-    var c = el("article", "card");
+    var c = el("article", "card reveal");
     var files = w.files || [];
     var cover = files.filter(PF.isImage)[0];
     var th = el("div", "thumb");
@@ -171,10 +171,18 @@
     if (d.showModal) d.showModal(); else d.setAttribute("open", "");
   }
 
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.08 }) : null;
+  function reveal() {
+    var n = document.querySelectorAll(".reveal:not(.in)");
+    for (var i = 0; i < n.length; i++) { if (io) io.observe(n[i]); else n[i].classList.add("in"); }
+  }
+
   function renderAll() {
     renderStatic();
     if (!data) return;
-    renderProfile(); renderFilters(); renderGrid();
+    renderProfile(); renderFilters(); renderGrid(); reveal();
   }
 
   $("langBtn").addEventListener("click", function () {

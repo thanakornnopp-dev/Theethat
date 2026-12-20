@@ -3,17 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Portfolio</title>
   <meta name="description" content="Engineering admissions portfolio / พอร์ตโฟลิโอสมัครคณะวิศวกรรมศาสตร์">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
     <div class="wrap">
-      <a class="brand" href="#top" id="brand">PORTFOLIO</a>
+      <a class="brand" href="#top" id="brand">Portfolio</a>
       <nav>
         <a href="#about" data-i18n="nav_about">เกี่ยวกับ</a>
         <a href="#works" data-i18n="nav_works">ผลงาน</a>
@@ -25,7 +23,7 @@
 
   <main id="top">
     <div class="wrap">
-      <div class="hero">
+      <div class="hero reveal">
         <div class="eyebrow" data-i18n="eyebrow">Portfolio · TCAS · วิศวกรรมศาสตร์</div>
         <h1 id="name"></h1>
         <p class="tag" id="tagline"></p>
@@ -35,7 +33,7 @@
         </div>
       </div>
 
-      <section id="about" class="about" hidden>
+      <section id="about" class="about reveal" hidden>
         <h2 data-i18n="h_about">เกี่ยวกับฉัน</h2>
         <p id="aboutText"></p>
         <div class="skills" id="skills"></div>
@@ -54,9 +52,11 @@
   <footer id="contact">
     <div class="wrap row">
       <div>
-        <strong data-i18n="h_contact">ติดต่อ</strong><br>
-        <a id="mail" href="#" hidden></a>
-        <a id="gh" href="#" target="_blank" rel="noopener" hidden>GitHub</a>
+        <strong data-i18n="h_contact">ติดต่อ</strong>
+        <div class="links-col">
+          <a id="mail" href="#" hidden></a>
+          <a id="gh" href="#" target="_blank" rel="noopener" hidden>GitHub</a>
+        </div>
       </div>
       <div><a class="muted-link" href="admin.html" data-i18n="admin">จัดการผลงาน</a></div>
     </div>
