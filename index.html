@@ -4,16 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <title>Portfolio</title>
   <meta name="description" content="Engineering admissions portfolio / พอร์ตโฟลิโอสมัครคณะวิศวกรรมศาสตร์">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Portfolio — ธีทัต นพรัตน์">
+  <meta property="og:description" content="พอร์ตโฟลิโอสมัครคณะวิศวกรรมศาสตร์ / Engineering admissions portfolio">
   <link rel="stylesheet" href="style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
   <header class="top">
     <div class="wrap">
       <a class="brand" href="#top" id="brand">Portfolio</a>
       <nav>
-        <a href="#about" data-i18n="nav_about">เกี่ยวกับ</a>
+        <a href="#about" id="navAbout" data-i18n="nav_about">เกี่ยวกับ</a>
         <a href="#works" data-i18n="nav_works">ผลงาน</a>
         <a href="#contact" data-i18n="nav_contact">ติดต่อ</a>
         <button class="lang" id="langBtn" type="button" aria-label="Switch language">EN</button>
@@ -58,7 +64,6 @@
           <a id="gh" href="#" target="_blank" rel="noopener" hidden>GitHub</a>
         </div>
       </div>
-      <div><a class="muted-link" href="admin.html" data-i18n="admin">จัดการผลงาน</a></div>
     </div>
   </footer>
 
