@@ -8,26 +8,28 @@
       eyebrow: "Portfolio · TCAS · วิศวกรรมศาสตร์",
       cta_works: "ดูผลงาน", cta_contact: "ติดต่อ",
       h_about: "เกี่ยวกับฉัน", h_works: "ผลงาน", h_contact: "ติดต่อ",
-      all: "ทั้งหมด", empty: "ยังไม่มีผลงานในหมวดนี้", none: "ยังไม่มีผลงาน",
+      all: "ทั้งหมด", empty: "ยังไม่มีผลงานในหมวดนี้",
+      none_t: "กำลังรวบรวมผลงาน", none_b: "ผลงานจะแสดงที่นี่เร็วๆ นี้ หากต้องการดูผลงานก่อน ติดต่อได้เลย", none_a: "ติดต่อ",
+      err_t: "โหลดผลงานไม่สำเร็จ", err_b: "ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง", err_a: "ลองอีกครั้ง", retrying: "กำลังลองใหม่…",
       open_file: "เปิดไฟล์", open_link: "ดูเพิ่มเติม", noimg: "เอกสาร",
       files: "ไฟล์", view: "ดูรายละเอียด", loading: "กำลังโหลดผลงาน…", slow: "ใช้เวลานานกว่าปกติ เซิร์ฟเวอร์กำลังเริ่มทำงาน…",
-      admin: "จัดการผลงาน", btn: "EN",
-      err: "โหลดผลงานไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง"
+      admin: "จัดการผลงาน", btn: "EN"
     },
     en: {
       nav_about: "About", nav_works: "Works", nav_contact: "Contact",
       eyebrow: "Portfolio · TCAS · Engineering",
       cta_works: "View works", cta_contact: "Contact",
       h_about: "About me", h_works: "Works", h_contact: "Contact",
-      all: "All", empty: "No works in this category yet.", none: "No works yet.",
+      all: "All", empty: "No works in this category yet.",
+      none_t: "Works are being added", none_b: "They will appear here soon. To see my work sooner, get in touch.", none_a: "Contact",
+      err_t: "Could not load works", err_b: "Check your connection and try again.", err_a: "Try again", retrying: "Trying again…",
       open_file: "Open file", open_link: "Learn more", noimg: "Document",
       files: "Files", view: "View details", loading: "Loading works…", slow: "Taking longer than usual. The server is waking up…",
-      admin: "Manage works", btn: "TH",
-      err: "Could not load works. Please refresh the page."
+      admin: "Manage works", btn: "TH"
     }
   };
 
-  var lang = "th", data = null, filter = "all", defaults = null;
+  var lang = "th", data = null, filter = "all", defaults = null, errState = false;
   try {
     var saved = localStorage.getItem("lang");
     if (saved === "th" || saved === "en") lang = saved;
@@ -104,11 +106,25 @@
     var g = $("grid"); g.textContent = "";
     var all = sortedWorks();
     var items = all.filter(function (w) { return filter === "all" || w.category === filter; });
-    var e = $("empty");
-    e.hidden = items.length > 0;
-    e.textContent = all.length ? t("empty") : t("none");
+    renderState(!all.length, items.length);
     items.forEach(function (w) { g.appendChild(card(w)); });
     reveal();
+  }
+
+  // One designed panel for every "nothing to show" case; each says what happened and offers a next step
+  function renderState(noWorks, shownCount) {
+    var kind = errState ? "err" : noWorks ? "none" : shownCount ? "" : "cat";
+    var box = $("state"), btn = $("stateBtn");
+    box.hidden = !kind;
+    if (!kind) return;
+    $("stateTitle").textContent = kind === "cat" ? t("empty") : t(kind + "_t");
+    $("stateBody").textContent = kind === "cat" ? "" : t(kind + "_b");
+    $("stateBody").hidden = kind === "cat";
+    btn.hidden = kind === "cat";
+    btn.textContent = t(kind === "err" ? "err_a" : "none_a");
+    btn.setAttribute("href", kind === "err" ? "#" : "#contact");
+    if (kind === "err") btn.setAttribute("role", "button"); else btn.removeAttribute("role");
+    btn.removeAttribute("aria-disabled");
   }
 
   function phLabel(w) {
@@ -205,7 +221,14 @@
   $("dlgClose").addEventListener("click", function () { $("dlg").close(); });
   $("dlg").addEventListener("click", function (e) { if (e.target === this) this.close(); });
 
-  function status(msg) { var s = $("status"); s.hidden = !msg; s.textContent = msg || ""; }
+  $("stateBtn").addEventListener("click", function (e) {
+    if (!errState) return;               // "contact" is a normal anchor
+    e.preventDefault();
+    if (this.getAttribute("aria-disabled")) return;
+    var b = this; b.setAttribute("aria-disabled", "true"); b.textContent = t("retrying");
+    PF.API.get().then(function (x) { writeCache(x); live = true; show(x); },
+                      function () { renderState(false, 0); });
+  });
 
   // "You are here": mark the current section in the nav
   if ("IntersectionObserver" in window) {
@@ -233,8 +256,7 @@
     var key = JSON.stringify(d) + (err ? "!" : "");
     document.body.classList.remove("boot");
     if (key === shown) return;
-    shown = key; data = d;
-    status(err ? t("err") : "");
+    shown = key; data = d; errState = !!err;
     renderAll();
   }
 
