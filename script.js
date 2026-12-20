@@ -108,6 +108,7 @@
     e.hidden = items.length > 0;
     e.textContent = all.length ? t("empty") : t("none");
     items.forEach(function (w) { g.appendChild(card(w)); });
+    reveal();
   }
 
   function phLabel(w) {
