@@ -5,7 +5,7 @@
   var UI = {
     th: {
       nav_about: "เกี่ยวกับ", nav_works: "ผลงาน", nav_contact: "ติดต่อ",
-      eyebrow: "Portfolio · TCAS · วิศวกรรมศาสตร์",
+      eyebrow: "พอร์ตโฟลิโอสมัครคณะวิศวกรรมศาสตร์", tb_n: "ผลงานทั้งหมด", tb_y: "ผลงานล่าสุด",
       cta_works: "ดูผลงาน", cta_contact: "ติดต่อ",
       h_about: "เกี่ยวกับฉัน", h_works: "ผลงาน", h_contact: "ติดต่อ",
       all: "ทั้งหมด", empty: "ยังไม่มีผลงานในหมวดนี้",
@@ -17,7 +17,7 @@
     },
     en: {
       nav_about: "About", nav_works: "Works", nav_contact: "Contact",
-      eyebrow: "Portfolio · TCAS · Engineering",
+      eyebrow: "Engineering admissions portfolio", tb_n: "Works", tb_y: "Latest work",
       cta_works: "View works", cta_contact: "Contact",
       h_about: "About me", h_works: "Works", h_contact: "Contact",
       all: "All", empty: "No works in this category yet.",
@@ -131,14 +131,30 @@
     btn.removeAttribute("aria-disabled");
   }
 
+  function metaEl(w) {
+    var m = el("div", "meta");
+    m.appendChild(el("span", "chip-cat", PF.catLabel(w.category, lang)));
+    if (w.year) m.appendChild(el("span", "yr", w.year));
+    return m;
+  }
+
+  function renderTB() {
+    var ws = (data && data.works) || [], tb = $("tblock");
+    tb.hidden = !ws.length;
+    if (!ws.length) return;
+    var ys = ws.map(function (w) { return parseInt(w.year, 10); }).filter(function (n) { return n; });
+    $("tbN").textContent = ws.length;
+    $("tbY").textContent = ys.length ? Math.max.apply(null, ys) : "–";
+  }
+
   function phLabel(w) {
     var f = (w.files || []).filter(function (x) { return !PF.isImage(x); })[0];
     var m = f && /\.([A-Za-z0-9]{2,5})$/.exec(f.name || "");
-    return m ? m[1].toUpperCase() : PF.catLabel(w.category, lang).split(" ")[0];
+    return m ? m[1].toUpperCase() : "";
   }
 
   function card(w) {
-    var c = el("article", "card reveal");
+    var c = el("article", "card");
     var files = w.files || [];
     var cover = files.filter(PF.isImage)[0];
     var th = el("div", "thumb");
@@ -154,7 +170,7 @@
     c.appendChild(th);
 
     var body = el("div", "body");
-    body.appendChild(el("div", "meta", PF.catLabel(w.category, lang) + (w.year ? " · " + w.year : "")));
+    body.appendChild(metaEl(w));
     body.appendChild(el("h3", null, pick(w.title)));
     var s = pick(w.summary);
     if (s) body.appendChild(el("p", "clamp", s));
@@ -173,7 +189,7 @@
 
   function openDlg(w) {
     var box = $("dlgBody"); box.textContent = "";
-    box.appendChild(el("div", "meta", PF.catLabel(w.category, lang) + (w.year ? " · " + w.year : "")));
+    box.appendChild(metaEl(w));
     var dt = el("h3", "dlg-title", pick(w.title)); dt.id = "dlgTitle"; box.appendChild(dt);
     $("dlg").setAttribute("aria-labelledby", "dlgTitle");
     var s = pick(w.summary);
@@ -214,7 +230,7 @@
   function renderAll() {
     renderStatic();
     if (!data) return;
-    renderProfile(); renderFilters(); renderGrid(); reveal();
+    renderProfile(); renderFilters(); renderGrid(); renderTB(); reveal();
   }
 
   $("langBtn").addEventListener("click", function () {

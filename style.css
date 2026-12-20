@@ -268,3 +268,117 @@ body.boot .bootmsg { animation: unmsg 0s 20s forwards;
 
 /* Works without a cover image: a slim file-type strip instead of a tall grey slab */
 .thumb:has(.ph) { aspect-ratio: 16 / 6; }
+
+
+/* =====================================================================
+   v2 — "drawing sheet": engineering-drawing identity for a civil-engineering applicant
+   One bold place (the hero sheet + footer bookend); everything else stays quiet.
+   ===================================================================== */
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url(fonts/plex-thai-thai-400.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url(fonts/plex-thai-latin-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 600; font-style: normal; font-display: swap;
+  src: url(fonts/plex-thai-thai-600.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 600; font-style: normal; font-display: swap;
+  src: url(fonts/plex-thai-latin-600.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url(fonts/plex-thai-thai-700.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url(fonts/plex-thai-latin-700.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --font: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Sukhumvit Set", "Thonburi", "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+  --bg: #f6f8f9; --bg-alt: #e9eef1; --surface: #ffffff;
+  --ink: #10202e; --muted: #56656f; --line: rgba(16, 32, 46, 0.14);
+  --blue: #0b5cad; --blue-hover: #0a4f96; --link: #0b5cad;
+  --nav-bg: rgba(246, 248, 249, 0.82);
+  --sheet: #0b3558; --signal: #ff6a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0f14; --bg-alt: #151d25; --surface: #19232d;
+    --ink: #eef3f6; --muted: #9aa8b3; --line: rgba(255, 255, 255, 0.14);
+    --blue: #4da3ff; --blue-hover: #6bb3ff; --link: #6bb3ff;
+    --nav-bg: rgba(10, 15, 20, 0.82);
+    --sheet: #0a2c4a;
+  }
+}
+body { font-family: var(--font); letter-spacing: 0; }
+h1, h2, h3 { font-family: var(--font); }
+
+/* ---- the sheet: blueprint grid + drawing frame (hero and footer bookend the page) ---- */
+.sheet {
+  position: relative; padding: 0; color: #fff; background-color: var(--sheet);
+  background-image:
+    linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px),
+    linear-gradient(rgba(255,255,255,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.13) 1px, transparent 1px);
+  background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
+}
+.sheet::before { content: ""; position: absolute; inset: 12px; border: 1px solid rgba(255,255,255,.4); pointer-events: none; }
+.sheet .wrap { position: relative; padding-left: 32px; padding-right: 32px; }
+.sheet .hero { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: clamp(72px, 11vw, 136px) 0 clamp(48px, 7vw, 88px); }
+.sheet .eyebrow { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 1rem; font-weight: 400; color: rgba(255,255,255,.82); }
+.dim { flex: none; width: 48px; height: 11px;
+  background:
+    linear-gradient(var(--signal), var(--signal)) center / 100% 1px no-repeat,
+    linear-gradient(var(--signal), var(--signal)) left / 1px 100% no-repeat,
+    linear-gradient(var(--signal), var(--signal)) right / 1px 100% no-repeat; }
+.sheet .hero h1 { margin: 24px 0 16px; font-size: clamp(2.7rem, 9.2vw, 6.75rem); font-weight: 700; line-height: 1.05; color: #fff; max-width: 14ch; }
+.sheet .hero p.tag { margin: 0 0 32px; max-width: 34ch; font-size: clamp(1.1rem, 2.4vw, 1.5rem); line-height: 1.45; color: rgba(255,255,255,.8); }
+.sheet .btns { justify-content: flex-start; }
+.sheet .btn { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+.sheet .btn:hover { background: rgba(255,255,255,.12); }
+.sheet .btn.primary { background: #fff; color: var(--sheet); box-shadow: none; font-weight: 600; }
+.sheet .btn.primary:hover { background: #e6eef5; }
+.sheet :focus-visible { outline-color: #fff; }
+
+/* title block: the corner box on a drawing sheet, filled with real numbers */
+.tblock { display: grid; grid-auto-flow: column; margin: 48px 0 0; border: 1px solid rgba(255,255,255,.55); background: rgba(11, 53, 88, .55); }
+.tblock div { padding: 12px 24px; }
+.tblock div + div { border-left: 1px solid rgba(255,255,255,.55); }
+.tblock dt { font-size: .85rem; color: rgba(255,255,255,.72); }
+.tblock dd { margin: 2px 0 0; font-size: 1.75rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) { .tblock { align-self: flex-end; margin-top: -48px; } }
+
+/* ---- quiet sections ---- */
+#works { padding-top: clamp(48px, 7vw, 80px); }
+.sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin: 0 0 32px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.sec-head h2, .about h2 { margin: 0; text-align: left; font-size: clamp(1.75rem, 4vw, 2.5rem); }
+.filters { margin: 0; width: auto; }
+
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px clamp(32px, 6vw, 80px); background: none; border-radius: 0; margin: 0; padding: clamp(48px, 7vw, 80px) 0 0; }
+.about-text { max-width: 62ch; margin: 0; }
+.about-text p:first-child { font-size: clamp(1.3rem, 2.8vw, 1.75rem); }
+.about .skills { justify-content: flex-start; margin-top: 24px; }
+.chip { box-shadow: none; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+@media (max-width: 780px) { .about { grid-template-columns: 1fr; } }
+
+.grid { gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: none;
+  transition: transform .25s var(--ease), border-color .25s var(--ease); }
+.card:hover { transform: translateY(-3px); box-shadow: none; border-color: var(--blue); }
+.card .body { padding: 20px; gap: 10px; }
+.card h3 { font-size: 1.3rem; font-weight: 600; }
+.thumb { background: var(--bg-alt); }
+.thumb:has(.ph) { background-color: var(--sheet); color: #fff;
+  background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+  background-size: 16px 16px; }
+.thumb .ph { color: #fff; border: 1px solid rgba(255,255,255,.6); border-radius: 6px; padding: 4px 16px; font-size: 1.05rem; letter-spacing: .04em; }
+.meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 400; }
+.chip-cat { background: var(--bg-alt); color: var(--ink); border-radius: 6px; padding: 3px 10px; font-weight: 600; }
+.yr { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tags span { background: transparent; border: 1px solid var(--line); border-radius: 6px; }
+.state { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; }
+.dlg { border-radius: 18px; }
+
+/* ---- footer sheet ---- */
+.foot { padding: clamp(56px, 9vw, 104px) 0; background-color: var(--sheet); }
+.foot h2 { margin: 0; text-align: left; font-size: clamp(2.2rem, 7vw, 4.5rem); color: #fff; }
+.foot .links-col { margin-top: 24px; gap: 8px 32px; font-size: clamp(1.1rem, 2.4vw, 1.5rem); }
+.foot a { color: #fff; text-decoration: underline; text-decoration-color: var(--signal); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.foot a:hover { text-decoration-color: #fff; }
+::selection { background: color-mix(in srgb, var(--signal) 35%, transparent); }
+
+.thumb .ph:empty { display: none; }
+.grid { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
