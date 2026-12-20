@@ -66,7 +66,10 @@
     $("tagline").textContent = pick(p.tagline);
     var about = pick(p.about);
     $("about").hidden = !about && !p.skills.length;
-    $("aboutText").textContent = about;
+    var at = $("aboutText"); at.textContent = "";
+    about.split(/\n+/).forEach(function (para) {
+      para = para.trim(); if (para) at.appendChild(el("p", null, para));
+    });
     var s = $("skills"); s.textContent = "";
     p.skills.forEach(function (k) { s.appendChild(el("span", "chip", k)); });
     var m = $("mail");
