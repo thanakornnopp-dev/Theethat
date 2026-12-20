@@ -13,7 +13,7 @@
       err_t: "โหลดผลงานไม่สำเร็จ", err_b: "ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง", err_a: "ลองอีกครั้ง", retrying: "กำลังลองใหม่…",
       open_file: "เปิดไฟล์", open_link: "ดูเพิ่มเติม", noimg: "เอกสาร",
       files: "ไฟล์", view: "ดูรายละเอียด", loading: "กำลังโหลดผลงาน…", slow: "ใช้เวลานานกว่าปกติ เซิร์ฟเวอร์กำลังเริ่มทำงาน…",
-      admin: "จัดการผลงาน", btn: "EN"
+      admin: "จัดการผลงาน", btn: "EN", btn_label: "EN · เปลี่ยนเป็นภาษาอังกฤษ", close: "ปิด"
     },
     en: {
       nav_about: "About", nav_works: "Works", nav_contact: "Contact",
@@ -25,7 +25,7 @@
       err_t: "Could not load works", err_b: "Check your connection and try again.", err_a: "Try again", retrying: "Trying again…",
       open_file: "Open file", open_link: "Learn more", noimg: "Document",
       files: "Files", view: "View details", loading: "Loading works…", slow: "Taking longer than usual. The server is waking up…",
-      admin: "Manage works", btn: "TH"
+      admin: "Manage works", btn: "TH", btn_label: "TH · Switch to Thai", close: "Close"
     }
   };
 
@@ -44,7 +44,11 @@
     document.documentElement.lang = lang;
     var nodes = document.querySelectorAll("[data-i18n]");
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
-    $("langBtn").textContent = t("btn");
+    var lb = $("langBtn");
+    lb.textContent = t("btn");
+    lb.setAttribute("aria-label", t("btn_label"));   // accessible name starts with the visible text
+    lb.title = t("btn_label");
+    $("dlgClose").setAttribute("aria-label", t("close"));
   }
 
   function profile() {
