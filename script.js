@@ -10,7 +10,7 @@
       h_about: "เกี่ยวกับฉัน", h_works: "ผลงาน", h_contact: "ติดต่อ",
       all: "ทั้งหมด", empty: "ยังไม่มีผลงานในหมวดนี้", none: "ยังไม่มีผลงาน",
       open_file: "เปิดไฟล์", open_link: "ดูเพิ่มเติม", noimg: "เอกสาร",
-      files: "ไฟล์", view: "ดูรายละเอียด", loading: "กำลังโหลดผลงาน…",
+      files: "ไฟล์", view: "ดูรายละเอียด", loading: "กำลังโหลดผลงาน…", slow: "ใช้เวลานานกว่าปกติ เซิร์ฟเวอร์กำลังเริ่มทำงาน…",
       admin: "จัดการผลงาน", btn: "EN",
       err: "โหลดผลงานไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง"
     },
@@ -21,7 +21,7 @@
       h_about: "About me", h_works: "Works", h_contact: "Contact",
       all: "All", empty: "No works in this category yet.", none: "No works yet.",
       open_file: "Open file", open_link: "Learn more", noimg: "Document",
-      files: "Files", view: "View details", loading: "Loading works…",
+      files: "Files", view: "View details", loading: "Loading works…", slow: "Taking longer than usual. The server is waking up…",
       admin: "Manage works", btn: "TH",
       err: "Could not load works. Please refresh the page."
     }
@@ -222,19 +222,39 @@
     ["about", "works", "contact"].forEach(function (id) { var n = $(id); if (n) spy.observe(n); });
   }
 
+  // ---------- loading pipeline ----------
+  // Both requests start at once. Whatever is known first (last good copy, or the
+  // defaults after 4s) is painted in one go, so the page never reflows piece by piece.
+  var CACHE_KEY = "pf_cache_v1", shown = null, live = false;
+  function readCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch (e) { return null; } }
+  function writeCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {} }
+
+  function show(d, err) {
+    var key = JSON.stringify(d) + (err ? "!" : "");
+    document.body.classList.remove("boot");
+    if (key === shown) return;
+    shown = key; data = d;
+    status(err ? t("err") : "");
+    renderAll();
+  }
+
   renderStatic();
-  status(t("loading"));
-  fetch("works.json", { cache: "no-cache" })
+  var cached = readCache();
+  var defP = fetch("works.json")
     .then(function (r) { return r.ok ? r.json() : { profile: {}, works: [] }; })
-    .catch(function () { return { profile: {}, works: [] }; })
-    .then(function (d) {
-      defaults = d;
-      if (!PF.API.enabled) { data = d; return; }
-      return PF.API.get().then(function (x) { data = x; });
-    })
-    .then(function () { status(""); renderAll(); })
-    .catch(function () {
-      data = data || defaults || { profile: {}, works: [] };
-      status(t("err")); renderAll();
-    });
+    .catch(function () { return { profile: {}, works: [] }; });
+  var apiP = PF.API.enabled ? PF.API.get().then(function (x) { writeCache(x); return x; }) : null;
+
+  defP.then(function (d) { defaults = d; if (!apiP) show(d); else if (cached) show(cached); });
+  // Slow server (Apps Script cold start): say so, keep waiting, give up with a retry after 15s.
+  // Never paint the empty defaults in the meantime - that would claim "no works" falsely.
+  setTimeout(function () {
+    var m = document.querySelector(".bootmsg span:last-child");
+    if (!live && !shown && m) m.textContent = t("slow");
+  }, 4000);
+  setTimeout(function () { if (!live && !shown) defP.then(function (d) { if (!live && !shown) show(d, true); }); }, 15000);
+  if (apiP) {
+    apiP.then(function (x) { live = true; return defP.then(function () { show(x); }); },
+              function () { return defP.then(function (d) { if (!shown) show(d, true); }); });
+  }
 })();

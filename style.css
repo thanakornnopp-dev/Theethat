@@ -246,3 +246,16 @@ html:lang(th) .hero p.tag, html:lang(th) .eyebrow { line-height: 1.5; }
 html:lang(th) .card h3, html:lang(th) .dlg-title { line-height: 1.35; }
 html:lang(th) .card p, html:lang(th) .about-text p:first-child { line-height: 1.6; }
 html:lang(th) .about-text p { line-height: 1.8; }
+
+/* ===== Loading: paint once, never reflow piece by piece ===== */
+.bootmsg { display: none; }
+body.boot main, body.boot footer { visibility: hidden; animation: unboot 0s 20s forwards; }
+@keyframes unboot { to { visibility: visible; } }   /* failsafe: never leave the page hidden if the script fails */
+@keyframes unmsg { to { visibility: hidden; } }
+body.boot .bootmsg { animation: unmsg 0s 20s forwards;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  position: fixed; inset: 48px 0 0 0; color: var(--muted); font-size: .95rem;
+}
+.spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--blue); animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
